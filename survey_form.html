@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نموذج رأي طلاب IT</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter from Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            color: #1f2937;
+        }
+
+        /* Custom styles for the rating circles */
+        .rating-circle {
+            transition: all 0.2s ease-in-out;
+            cursor: pointer;
+        }
+
+        .rating-circle:hover {
+            transform: scale(1.1);
+        }
+
+        .rating-circle.selected {
+            background-color: #3b82f6;
+            /* bg-blue-500 */
+            color: white;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+
+        .rating-circle.selected:hover {
+            background-color: #2563eb;
+            /* bg-blue-600 */
+        }
+    </style>
+</head>
+
+<body class="bg-slate-50 min-h-screen flex items-center justify-center py-12">
+
+    <div class="container mx-auto max-w-2xl bg-white p-8 md:p-12 rounded-xl shadow-2xl">
+        <h1 class="text-3xl md:text-4xl font-bold text-center mb-2 text-blue-900">نموذج رأي طلاب IT</h1>
+        <p class="text-center text-gray-600 mb-8">النموذج ده معمول علشان نعرف رأيك في المواد الدراسية. كل الردود هتكون
+            مجهولة 100%.</p>
+
+        <form id="feedbackForm" class="space-y-8">
+
+            <!-- صندوق الرسائل -->
+            <div id="message-box"
+                class="hidden rounded-lg p-4 text-center text-white font-semibold transition-all duration-300"></div>
+
+            <!-- الشعبة -->
+            <div class="bg-slate-50 p-6 rounded-lg border border-slate-200">
+                <label class="block text-lg font-semibold text-gray-800 mb-4">الشعبة <span
+                        class="text-red-500">*</span></label>
+                <div class="flex flex-col md:flex-row space-y-4 md:space-y-0 md:space-x-4 md:space-x-reverse">
+                    <label
+                        class="flex items-center space-x-2 space-x-reverse bg-white p-4 rounded-xl shadow-md cursor-pointer hover:bg-slate-100 transition-colors duration-200">
+                        <input type="radio" name="major" value="software" id="major-software"
+                            class="form-radio text-blue-600 focus:ring-blue-500" required>
+                        <span class="text-gray-700">سوفت وير</span>
+                    </label>
+                    <label
+                        class="flex items-center space-x-2 space-x-reverse bg-white p-4 rounded-xl shadow-md cursor-pointer hover:bg-slate-100 transition-colors duration-200">
+                        <input type="radio" name="major" value="network" id="major-network"
+                            class="form-radio text-blue-600 focus:ring-blue-500" required>
+                        <span class="text-gray-700">نتورك</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- المادة - الآن بمربعات اختيار (checkboxes) -->
+            <div id="subject-section" class="hidden bg-slate-50 p-6 rounded-lg border border-slate-200">
+                <label class="block text-lg font-semibold text-gray-800 mb-4">المادة <span
+                        class="text-red-500">*</span></label>
+                <div id="subject-options" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                    <!-- سيتم إضافة مربعات الاختيار هنا بواسطة جافاسكريبت -->
+                </div>
+            </div>
+
+            <!-- نوع التعليق -->
+            <div class="bg-slate-50 p-6 rounded-lg border border-slate-200">
+                <label class="block text-lg font-semibold text-gray-800 mb-4">نوع التعليق <span
+                        class="text-red-500">*</span></label>
+                <div class="flex flex-col md:flex-row space-y-4 md:space-y-0 md:space-x-4 md:space-x-reverse">
+                    <label
+                        class="flex items-center space-x-2 space-x-reverse bg-white p-4 rounded-xl shadow-md cursor-pointer hover:bg-slate-100 transition-colors duration-200">
+                        <input type="radio" name="commentType" value="positive" id="comment-positive"
+                            class="form-radio text-blue-600 focus:ring-blue-500" required>
+                        <span class="text-gray-700">إيجابي</span>
+                    </label>
+                    <label
+                        class="flex items-center space-x-2 space-x-reverse bg-white p-4 rounded-xl shadow-md cursor-pointer hover:bg-slate-100 transition-colors duration-200">
+                        <input type="radio" name="commentType" value="negative" id="comment-negative"
+                            class="form-radio text-blue-600 focus:ring-blue-500" required>
+                        <span class="text-gray-700">سلبي</span>
+                    </label>
+                    <label
+                        class="flex items-center space-x-2 space-x-reverse bg-white p-4 rounded-xl shadow-md cursor-pointer hover:bg-slate-100 transition-colors duration-200">
+                        <input type="radio" name="commentType" value="both" id="comment-both"
+                            class="form-radio text-blue-600 focus:ring-blue-500" required>
+                        <span class="text-gray-700">الاتنين (إيجابيات + سلبيات)</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- حقول اسم الدكتور والمعيد الديناميكية -->
+            <div id="dynamic-personnel-fields" class="bg-slate-50 p-6 rounded-lg border border-slate-200 hidden">
+                <div id="dynamic-doctor-inputs" class="space-y-4">
+                    <!-- سيتم إضافة حقول الدكتور هنا بواسطة جافاسكريبت -->
+                </div>
+                <div id="dynamic-ta-inputs" class="space-y-4 mt-6">
+                    <!-- سيتم إضافة حقول المعيد هنا بواسطة جافاسكريبت -->
+                </div>
+            </div>
+
+            <!-- تفاصيل الرأي - قسم يظهر بناءً على نوع التعليق -->
+            <div id="comment-details-section" class="hidden bg-slate-50 p-6 rounded-lg border border-slate-200">
+                <!-- للإيجابيات فقط -->
+                <div id="positive-comment-field" class="hidden">
+                    <label for="positive-comment" class="block text-lg font-semibold text-gray-800 mb-2">اكتب الإيجابيات
+                        اللي لاحظتها <span class="text-red-500">*</span></label>
+                    <textarea id="positive-comment" rows="5"
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all duration-200"
+                        placeholder="أمثلة: المادة نفسها، أسلوب التدريس، شرح الدكتور، أداء المعيد، أسلوب الامتحانات، تنظيم السكاشن، طريقة رفع المحتوى على LMS، مرونة في التعامل، أو أي إيجابيات أخرى."></textarea>
+                </div>
+
+                <!-- للسلبيات فقط -->
+                <div id="negative-comment-field" class="hidden">
+                    <label for="negative-comment" class="block text-lg font-semibold text-gray-800 mb-2">اكتب السلبيات
+                        أو الصعوبات اللي واجهتها <span class="text-red-500">*</span></label>
+                    <textarea id="negative-comment" rows="5"
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all duration-200"
+                        placeholder="أمثلة: صعوبة المادة، أسلوب التدريس، قلة الشرح العملي، ضغط الواجبات، مواعيد المحاضرات، أسلوب الامتحانات، قلة المصادر أو المراجع، أو أي سلبيات أخرى."></textarea>
+                </div>
+
+                <!-- للإيجابيات + السلبيات -->
+                <div id="both-comments-field" class="hidden">
+                    <div class="mb-6">
+                        <label for="both-positive" class="block text-lg font-semibold text-gray-800 mb-2">اذكر
+                            الإيجابيات اللي لاحظتها <span class="text-red-500">*</span></label>
+                        <textarea id="both-positive" rows="4"
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all duration-200"></textarea>
+                    </div>
+                    <div>
+                        <label for="both-negative" class="block text-lg font-semibold text-gray-800 mb-2">اذكر السلبيات
+                            أو الصعوبات اللي واجهتك <span class="text-red-500">*</span></label>
+                        <textarea id="both-negative" rows="4"
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all duration-200"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- التقييم -->
+            <div class="bg-slate-50 p-6 rounded-lg border border-slate-200">
+                <label class="block text-lg font-semibold text-gray-800 mb-4">التقييم (من 1 إلى 10) <span
+                        class="text-red-500">*</span></label>
+
+                <div class="mb-6">
+                    <label class="block text-base font-medium text-gray-700 mb-2">وضوح محتوى المادة</label>
+                    <div class="flex flex-wrap gap-2 justify-center">
+                        <!-- Generate 10 rating circles -->
+                        <div class="flex">
+                            <input type="radio" id="clarity-10" name="clarityRating" value="10" class="hidden" required>
+                            <label for="clarity-10"
+                                class="rating-circle w-10 h-10 flex items-center justify-center bg-white rounded-full shadow-md text-gray-700 font-semibold cursor-pointer hover:bg-slate-100">10</label>
+                        </div>
+                        <div class="flex">
+                            <input type="radio" id="clarity-9" name="clarityRating" value="9" class="hidden" required>
+                            <label for="clarity-9"
+                                class="rating-circle w-10 h-10 flex items-center justify-center bg-white rounded-full shadow-md text-gray-700 font-semibold cursor-pointer hover:bg-slate-100">9</label>
+                        </div>
+                        <div class="flex">
+                            <input type="radio" id="clarity-8" name="clarityRating" value="8" class="hidden" required>
+                            <label for="clarity-8"
+                                class="rating-circle w-10 h-10 flex items-center justify-center bg-white rounded-full shadow-md text-gray-700 font-semibold cursor-pointer hover:bg-slate-100">8</label>
+                        </div>
+                        <div class="flex">
+                            <input type="radio" id="clarity-7" name="clarityRating" value="7" class="hidden" required>
+                            <label for="clarity-7"
+                                class="rating-circle w-10 h-10 flex items-center justify-center bg-white rounded-full shadow-md text-gray-700 font-semibold cursor-pointer hover:bg-slate-100">7</label>
+                        </div>
+                        <div class="flex">
+                            <input type="radio" id="clarity-6" name="clarityRating" value="6" class="hidden" required>
+                            <label for="clarity-6"
+                                class="rating-circle w-10 h-10 flex items-center justify-center bg-white rounded-full shadow-md text-gray-700 font-semibold cursor-pointer hover:bg-slate-100">6</label>
+                        </div>
+                        <div class="flex">
+                            <input type="radio" id="clarity-5" name="clarityRating" value="5" class="hidden" required>
+                            <label for="clarity-5"
+                                class="rating-circle w-10 h-10 flex items-center justify-center bg-white rounded-full shadow-md text-gray-700 font-semibold cursor-pointer hover:bg-slate-100">5</label>
+                        </div>
+                        <div class="flex">
+                            <input type="radio" id="clarity-4" name="clarityRating" value="4" class="hidden" required>
+                            <label for="clarity-4"
+                                class="rating-circle w-10 h-10 flex items-center justify-center bg-white rounded-full shadow-md text-gray-700 font-semibold cursor-pointer hover:bg-slate-100">4</label>
+                        </div>
+                        <div class="flex">
+                            <input type="radio" id="clarity-3" name="clarityRating" value="3" class="hidden" required>
+                            <label for="clarity-3"
+                                class="rating-circle w-10 h-10 flex items-center justify-center bg-white rounded-full shadow-md text-gray-700 font-semibold cursor-pointer hover:bg-slate-100">3</label>
+                        </div>
+                        <div class="flex">
+                            <input type="radio" id="clarity-2" name="clarityRating" value="2" class="hidden" required>
+                            <label for="clarity-2"
+                                class="rating-circle w-10 h-10 flex items-center justify-center bg-white rounded-full shadow-md text-gray-700 font-semibold cursor-pointer hover:bg-slate-100">2</label>
+                        </div>
+                        <div class="flex">
+                            <input type="radio" id="clarity-1" name="clarityRating" value="1" class="hidden" required>
+                            <label for="clarity-1"
+                                class="rating-circle w-10 h-10 flex items-center justify-center bg-white rounded-full shadow-md text-gray-700 font-semibold cursor-pointer hover:bg-slate-100">1</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-base font-medium text-gray-700 mb-2">جودة شرح الدكتور/المعيد</label>
+                    <div class="flex flex-wrap gap-2 justify-center">
+                        <!-- Generate 10 rating circles -->
+                        <div class="flex">
+                            <input type="radio" id="quality-10" name="qualityRating" value="10" class="hidden" required>
+                            <label for="quality-10"
+                                class="rating-circle w-10 h-10 flex items-center justify-center bg-white rounded-full shadow-md text-gray-700 font-semibold cursor-pointer hover:bg-slate-100">10</label>
+                        </div>
+                        <div class="flex">
+                            <input type="radio" id="quality-9" name="qualityRating" value="9" class="hidden" required>
+                            <label for="quality-9"
+                                class="rating-circle w-10 h-10 flex items-center justify-center bg-white rounded-full shadow-md text-gray-700 font-semibold cursor-pointer hover:bg-slate-100">9</label>
+                        </div>
+                        <div class="flex">
+                            <input type="radio" id="quality-8" name="qualityRating" value="8" class="hidden" required>
+                            <label for="quality-8"
+                                class="rating-circle w-10 h-10 flex items-center justify-center bg-white rounded-full shadow-md text-gray-700 font-semibold cursor-pointer hover:bg-slate-100">8</label>
+                        </div>
+                        <div class="flex">
+                            <input type="radio" id="quality-7" name="qualityRating" value="7" class="hidden" required>
+                            <label for="quality-7"
+                                class="rating-circle w-10 h-10 flex items-center justify-center bg-white rounded-full shadow-md text-gray-700 font-semibold cursor-pointer hover:bg-slate-100">7</label>
+                        </div>
+                        <div class="flex">
+                            <input type="radio" id="quality-6" name="qualityRating" value="6" class="hidden" required>
+                            <label for="quality-6"
+                                class="rating-circle w-10 h-10 flex items-center justify-center bg-white rounded-full shadow-md text-gray-700 font-semibold cursor-pointer hover:bg-slate-100">6</label>
+                        </div>
+                        <div class="flex">
+                            <input type="radio" id="quality-5" name="qualityRating" value="5" class="hidden" required>
+                            <label for="quality-5"
+                                class="rating-circle w-10 h-10 flex items-center justify-center bg-white rounded-full shadow-md text-gray-700 font-semibold cursor-pointer hover:bg-slate-100">5</label>
+                        </div>
+                        <div class="flex">
+                            <input type="radio" id="quality-4" name="qualityRating" value="4" class="hidden" required>
+                            <label for="quality-4"
+                                class="rating-circle w-10 h-10 flex items-center justify-center bg-white rounded-full shadow-md text-gray-700 font-semibold cursor-pointer hover:bg-slate-100">4</label>
+                        </div>
+                        <div class="flex">
+                            <input type="radio" id="quality-3" name="qualityRating" value="3" class="hidden" required>
+                            <label for="quality-3"
+                                class="rating-circle w-10 h-10 flex items-center justify-center bg-white rounded-full shadow-md text-gray-700 font-semibold cursor-pointer hover:bg-slate-100">3</label>
+                        </div>
+                        <div class="flex">
+                            <input type="radio" id="quality-2" name="qualityRating" value="2" class="hidden" required>
+                            <label for="quality-2"
+                                class="rating-circle w-10 h-10 flex items-center justify-center bg-white rounded-full shadow-md text-gray-700 font-semibold cursor-pointer hover:bg-slate-100">2</label>
+                        </div>
+                        <div class="flex">
+                            <input type="radio" id="quality-1" name="qualityRating" value="1" class="hidden" required>
+                            <label for="quality-1"
+                                class="rating-circle w-10 h-10 flex items-center justify-center bg-white rounded-full shadow-md text-gray-700 font-semibold cursor-pointer hover:bg-slate-100">1</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- الاقتراحات -->
+            <div class="bg-slate-50 p-6 rounded-lg border border-slate-200">
+                <label for="suggestions" class="block text-lg font-semibold text-gray-800 mb-2">اقتراحات
+                    (اختياري)</label>
+                <textarea id="suggestions" rows="5"
+                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all duration-200"
+                    placeholder="هل عندك اقتراح لتحسين المادة أو أسلوب التدريس أو أي جانب آخر متعلق بالمقرر؟"></textarea>
+            </div>
+
+            <!-- زر الإرسال -->
+            <div class="flex justify-center">
+                <button type="submit"
+                    class="w-full md:w-auto px-8 py-4 bg-blue-600 text-white font-bold text-lg rounded-xl shadow-lg hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-500 focus:ring-opacity-50 transition-all duration-300 transform hover:scale-105">
+                    إرسال الرأي
+                </button>
+            </div>
+
+        </form>
+
+        <div class="mt-8 text-center text-gray-500">
+            <a href="./admin_dashboard.html" class="hover:text-blue-500 hover:underline">
+                دخول المشرف
+            </a>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const majorRadios = document.querySelectorAll('input[name="major"]');
+            const commentTypeRadios = document.querySelectorAll('input[name="commentType"]');
+            const subjectSection = document.getElementById('subject-section');
+            const subjectOptions = document.getElementById('subject-options');
+            const commentDetailsSection = document.getElementById('comment-details-section');
+            const positiveCommentField = document.getElementById('positive-comment-field');
+            const negativeCommentField = document.getElementById('negative-comment-field');
+            const bothCommentsField = document.getElementById('both-comments-field');
+            const dynamicPersonnelFields = document.getElementById('dynamic-personnel-fields');
+            const dynamicDoctorInputs = document.getElementById('dynamic-doctor-inputs');
+            const dynamicTaInputs = document.getElementById('dynamic-ta-inputs');
+            const form = document.getElementById('feedbackForm');
+            const messageBox = document.getElementById('message-box');
+
+            // بيانات المواد الدراسية
+            const subjects = {
+                'software': [
+                    'Advanced Programming in C++', 'Data Communication', 'Computer Graphics',
+                    'Microprocessor', 'Java Programming II', 'Computer Architecture'
+                ],
+                'network': [
+                    'Microprocessor', 'Data Communication', 'Network Administration',
+                    'CCNA R&S II', 'Java Programming II', 'Computer Architecture'
+                ]
+            };
+
+            // دالة لعرض الرسائل في صندوق مخصص
+            function showMessage(message, type) {
+                messageBox.textContent = message;
+                messageBox.classList.remove('hidden', 'bg-red-500', 'bg-green-500');
+                if (type === 'success') {
+                    messageBox.classList.add('bg-green-500');
+                } else {
+                    messageBox.classList.add('bg-red-500');
+                }
+                // إخفاء الرسالة بعد 5 ثواني
+                setTimeout(() => {
+                    messageBox.classList.add('hidden');
+                }, 5000);
+            }
+
+            // دالة لإنشاء حقول الإدخال الديناميكية
+            function renderDynamicInputs() {
+                const checkedSubjects = Array.from(document.querySelectorAll('input[name="subject"]:checked'))
+                    .map(checkbox => checkbox.value);
+
+                // إخفاء أو إظهار القسم الرئيسي بناءً على وجود مواد مختارة
+                if (checkedSubjects.length > 0) {
+                    dynamicPersonnelFields.classList.remove('hidden');
+                } else {
+                    dynamicPersonnelFields.classList.add('hidden');
+                }
+
+                // مسح المحتوى الحالي
+                dynamicDoctorInputs.innerHTML = '';
+                dynamicTaInputs.innerHTML = '';
+
+                // إنشاء حقول إدخال جديدة لكل مادة مختارة
+                checkedSubjects.forEach(subject => {
+                    const cleanSubjectName = subject.replace(/\s/g, '_');
+
+                    // حقل اسم الدكتور
+                    const doctorDiv = document.createElement('div');
+                    doctorDiv.className = 'space-y-2';
+                    doctorDiv.innerHTML = `
+                        <label for="doctor-${cleanSubjectName}" class="block text-base font-semibold text-gray-800">اسم دكتور مادة: ${subject} <span class="text-red-500">*</span></label>
+                        <input type="text" id="doctor-${cleanSubjectName}" name="doctor-${cleanSubjectName}" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all duration-200" placeholder="اكتب اسم الدكتور" required>
+                    `;
+                    dynamicDoctorInputs.appendChild(doctorDiv);
+
+                    // حقل اسم المعيد
+                    const taDiv = document.createElement('div');
+                    taDiv.className = 'space-y-2';
+                    taDiv.innerHTML = `
+                        <label for="ta-${cleanSubjectName}" class="block text-base font-semibold text-gray-800">اسم معيد مادة: ${subject} <span class="text-red-500">*</span></label>
+                        <input type="text" id="ta-${cleanSubjectName}" name="ta-${cleanSubjectName}" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all duration-200" placeholder="اكتب اسم المعيد" required>
+                    `;
+                    dynamicTaInputs.appendChild(taDiv);
+                });
+            }
+
+            // منطق عرض مربعات المواد بناءً على الشعبة
+            majorRadios.forEach(radio => {
+                radio.addEventListener('change', (event) => {
+                    const selectedMajor = event.target.value;
+                    subjectOptions.innerHTML = '';
+                    subjectSection.classList.remove('hidden');
+
+                    if (subjects[selectedMajor]) {
+                        subjects[selectedMajor].forEach(subject => {
+                            const label = document.createElement('label');
+                            label.className = 'flex items-center space-x-2 space-x-reverse bg-white p-4 rounded-xl shadow-md cursor-pointer hover:bg-slate-100 transition-colors duration-200';
+                            label.innerHTML = `
+                                <input type="checkbox" name="subject" value="${subject}" class="form-checkbox text-blue-600 focus:ring-blue-500">
+                                <span class="text-gray-700">${subject}</span>
+                            `;
+                            subjectOptions.appendChild(label);
+                        });
+
+                        // إضافة مستمع للمربعات الجديدة
+                        document.querySelectorAll('input[name="subject"]').forEach(checkbox => {
+                            checkbox.addEventListener('change', renderDynamicInputs);
+                        });
+
+                        // تحديث الحقول الديناميكية أول مرة عند اختيار الشعبة
+                        renderDynamicInputs();
+                    }
+                });
+            });
+
+            // منطق عرض حقول التعليق بناءً على نوع التعليق
+            commentTypeRadios.forEach(radio => {
+                radio.addEventListener('change', (event) => {
+                    const selectedType = event.target.value;
+
+                    // إخفاء كل الحقول أولًا
+                    commentDetailsSection.classList.add('hidden');
+                    positiveCommentField.classList.add('hidden');
+                    negativeCommentField.classList.add('hidden');
+                    bothCommentsField.classList.add('hidden');
+
+                    // إزالة خاصية "required" من جميع حقول التفاصيل
+                    document.querySelectorAll('#comment-details-section textarea').forEach(textarea => {
+                        textarea.removeAttribute('required');
+                    });
+
+                    // عرض الحقول المناسبة
+                    if (selectedType === 'positive') {
+                        commentDetailsSection.classList.remove('hidden');
+                        positiveCommentField.classList.remove('hidden');
+                        document.getElementById('positive-comment').setAttribute('required', 'true');
+                    } else if (selectedType === 'negative') {
+                        commentDetailsSection.classList.remove('hidden');
+                        negativeCommentField.classList.remove('hidden');
+                        document.getElementById('negative-comment').setAttribute('required', 'true');
+                    } else if (selectedType === 'both') {
+                        commentDetailsSection.classList.remove('hidden');
+                        bothCommentsField.classList.remove('hidden');
+                        document.getElementById('both-positive').setAttribute('required', 'true');
+                        document.getElementById('both-negative').setAttribute('required', 'true');
+                    }
+                });
+            });
+
+            // منطق تغيير شكل دوائر التقييم
+            const ratingInputs = document.querySelectorAll('input[name="clarityRating"], input[name="qualityRating"]');
+            ratingInputs.forEach(input => {
+                input.addEventListener('change', () => {
+                    // Find the parent div for the current rating group
+                    const parentDiv = input.closest('.flex.flex-wrap');
+                    // Remove 'selected' class from all labels in this group
+                    parentDiv.querySelectorAll('label').forEach(label => label.classList.remove('selected'));
+                    // Add 'selected' class to the label of the clicked input
+                    input.nextElementSibling.classList.add('selected');
+                });
+            });
+
+            // منع الإرسال الافتراضي وعرض البيانات في الكونسول
+            form.addEventListener('submit', (event) => {
+                event.preventDefault();
+                // التحقق من اختيار مادة واحدة على الأقل
+                const checkedSubjects = Array.from(document.querySelectorAll('input[name="subject"]:checked'));
+                if (checkedSubjects.length === 0) {
+                    showMessage('يجب اختيار مادة واحدة على الأقل.', 'error');
+                    return;
+                }
+                // التحقق من أن التقييمات تم اختيارها
+                const clarityRating = form.querySelector('input[name="clarityRating"]:checked');
+                const qualityRating = form.querySelector('input[name="qualityRating"]:checked');
+                if (!clarityRating || !qualityRating) {
+                    showMessage('يجب إعطاء تقييم لوضوح محتوى المادة وجودة الشرح.', 'error');
+                    return;
+                }
+                // جمع البيانات
+                const formData = new FormData(form);
+                const data = {
+                    subjects: checkedSubjects.map(checkbox => checkbox.value),
+                    major: formData.get('major'),
+                    commentType: formData.get('commentType'),
+                    doctorNames: {},
+                    taNames: {},
+                    clarityRating: formData.get('clarityRating'),
+                    qualityRating: formData.get('qualityRating'),
+                    suggestions: formData.get('suggestions')
+                };
+                // جمع بيانات حقول الدكتور والمعيد
+                document.querySelectorAll('#dynamic-doctor-inputs input').forEach(input => {
+                    const subjectName = input.id.replace('doctor-', '').replace(/_/g, ' ');
+                    data.doctorNames[subjectName] = input.value;
+                });
+                document.querySelectorAll('#dynamic-ta-inputs input').forEach(input => {
+                    const subjectName = input.id.replace('ta-', '').replace(/_/g, ' ');
+                    data.taNames[subjectName] = input.value;
+                });
+                // جمع بيانات حقول الفقرة بشكل خاص
+                if (data.commentType === 'positive') {
+                    data.positiveComment = document.getElementById('positive-comment').value;
+                } else if (data.commentType === 'negative') {
+                    data.negativeComment = document.getElementById('negative-comment').value;
+                } else if (data.commentType === 'both') {
+                    data.positiveComment = document.getElementById('both-positive').value;
+                    data.negativeComment = document.getElementById('both-negative').value;
+                }
+                // حفظ البيانات في localStorage
+                let feedbackArr = [];
+                try {
+                    feedbackArr = JSON.parse(localStorage.getItem('student_feedback')) || [];
+                } catch {
+                    feedbackArr = [];
+                }
+                feedbackArr.push(data);
+                localStorage.setItem('student_feedback', JSON.stringify(feedbackArr));
+                // عرض رسالة النجاح
+                showMessage('شكرا لك! تم إرسال رأيك بنجاح.', 'success');
+                // إعادة تعيين النموذج بعد الإرسال
+                form.reset();
+                subjectSection.classList.add('hidden');
+                dynamicPersonnelFields.classList.add('hidden');
+                commentDetailsSection.classList.add('hidden');
+            });
+
+        });
+    </script>
+</body>
+
+</html>

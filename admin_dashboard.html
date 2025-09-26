@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة تحكم المشرف</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            color: #1f2937;
+        }
+
+        .message-box {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+    </style>
+</head>
+
+<body class="bg-slate-50 min-h-screen flex items-center justify-center py-12">
+    <!-- Login Form -->
+    <div id="login-form" class="container mx-auto max-w-sm bg-white p-8 rounded-xl shadow-2xl">
+        <h1 class="text-3xl md:text-4xl font-bold text-center mb-8 text-blue-900">تسجيل دخول المشرف</h1>
+        <form id="auth-form" class="space-y-6">
+            <div>
+                <label for="username" class="block text-sm font-medium text-gray-700">اسم المستخدم</label>
+                <input type="email" id="username" name="username"
+                    class="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                    placeholder="ادخل اسم المستخدم" required>
+            </div>
+            <div>
+                <label for="password" class="block text-sm font-medium text-gray-700">كلمة المرور</label>
+                <input type="password" id="password" name="password"
+                    class="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                    placeholder="ادخل كلمة المرور" required>
+            </div>
+            <button type="submit"
+                class="w-full py-3 px-4 bg-blue-600 text-white font-bold rounded-lg shadow-lg hover:bg-blue-700 transition-colors duration-200">
+                تسجيل الدخول
+            </button>
+        </form>
+        <div id="login-message-box"
+            class="message-box hidden rounded-lg p-4 text-center text-white font-semibold transition-all duration-300">
+        </div>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div id="admin-dashboard" class="container mx-auto max-w-7xl bg-white p-8 md:p-12 rounded-xl shadow-2xl hidden">
+        <h1 class="text-3xl md:text-4xl font-bold text-center mb-4 text-blue-900">لوحة تحكم المشرف</h1>
+        <p class="text-center text-gray-600 mb-8">هنا يمكنك مراجعة آراء الطلاب وتحميلها.</p>
+
+        <div class="flex justify-end mb-6">
+            <select id="download-format" class="py-2 px-4 rounded-lg border border-gray-300 mr-2">
+                <option value="csv">CSV</option>
+                <option value="xlsx">XLSX</option>
+                <option value="png">PNG</option>
+            </select>
+            <button id="download-btn"
+                class="py-2 px-4 bg-green-600 text-white font-semibold rounded-lg shadow-md hover:bg-green-700 transition-colors duration-200">
+                تحميل البيانات
+            </button>
+        </div>
+
+        <div class="overflow-x-auto rounded-lg shadow-md">
+            <table class="min-w-full bg-white border-collapse">
+                <thead>
+                    <tr class="bg-gray-200 text-gray-700">
+                        <th class="py-3 px-4 text-right">الشعبة</th>
+                        <th class="py-3 px-4 text-right">المادة</th>
+                        <th class="py-3 px-4 text-right">دكتور/معيد</th>
+                        <th class="py-3 px-4 text-right">التقييم</th>
+                        <th class="py-3 px-4 text-right">التعليق</th>
+                    </tr>
+                </thead>
+                <tbody id="feedback-table-body">
+                    <!-- Data will be inserted here by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const loginForm = document.getElementById('login-form');
+            const adminDashboard = document.getElementById('admin-dashboard');
+            const authForm = document.getElementById('auth-form');
+            const downloadBtn = document.getElementById('download-btn');
+            const downloadFormat = document.getElementById('download-format');
+            const feedbackTableBody = document.getElementById('feedback-table-body');
+            const loginMessageBox = document.getElementById('login-message-box');
+
+            // Credentials (password is encrypted)
+            const ADMIN_USER = 'sha@exa.com';
+            // Encrypted password using base64 encoding for '123456789'
+            const ENCRYPTED_PASS = 'MTIzNDU2Nzg5'; // btoa('123456789')
+            function decryptPassword(enc) {
+                // Simple base64 decode
+                return atob(enc);
+            }
+
+            // Function to show messages
+            function showLoginMessage(message, type) {
+                loginMessageBox.textContent = message;
+                loginMessageBox.classList.remove('hidden', 'bg-red-500', 'bg-green-500');
+                if (type === 'success') {
+                    loginMessageBox.classList.add('bg-green-500');
+                } else {
+                    loginMessageBox.classList.add('bg-red-500');
+                }
+                setTimeout(() => {
+                    loginMessageBox.classList.add('hidden');
+                }, 3000);
+            }
+
+            // Load feedback data from localStorage
+            function getFeedbackData() {
+                const data = localStorage.getItem('student_feedback');
+                if (!data) return [];
+                try {
+                    return JSON.parse(data);
+                } catch {
+                    return [];
+                }
+            }
+
+            // Render feedback data to the table
+            function renderFeedback() {
+                feedbackTableBody.innerHTML = '';
+                const feedbackData = getFeedbackData();
+                feedbackData.forEach(feedback => {
+                    const subjects = feedback.subjects.join(', ');
+                    const personnelNames = feedback.subjects.map(subject => {
+                        const doctor = feedback.doctorNames && feedback.doctorNames[subject] ? feedback.doctorNames[subject] : '';
+                        const ta = feedback.taNames && feedback.taNames[subject] ? feedback.taNames[subject] : '';
+                        return `${subject}: د. ${doctor}، م. ${ta}`;
+                    }).join('<br>');
+                    const rating = `وضوح: ${feedback.clarityRating}/10<br>جودة: ${feedback.qualityRating}/10`;
+                    let comment = '';
+                    if (feedback.positiveComment && feedback.negativeComment) {
+                        comment = `<strong>إيجابيات:</strong> ${feedback.positiveComment}<br><strong>سلبيات:</strong> ${feedback.negativeComment}`;
+                    } else {
+                        comment = feedback.positiveComment || feedback.negativeComment || '';
+                    }
+                    const row = `
+                        <tr class="border-t border-gray-200 hover:bg-gray-50 transition-colors duration-150">
+                            <td class="py-3 px-4">${feedback.major}</td>
+                            <td class="py-3 px-4">${subjects}</td>
+                            <td class="py-3 px-4">${personnelNames}</td>
+                            <td class="py-3 px-4 text-center">${rating}</td>
+                            <td class="py-3 px-4">${comment}</td>
+                        </tr>
+                    `;
+                    feedbackTableBody.innerHTML += row;
+                });
+            }
+
+            // Handle login form submission
+            authForm.addEventListener('submit', (event) => {
+                event.preventDefault();
+                const username = authForm.username.value.trim();
+                const password = authForm.password.value.trim();
+                const realPassword = decryptPassword(ENCRYPTED_PASS).trim();
+                if (username === ADMIN_USER && password === realPassword) {
+                    showLoginMessage('تم تسجيل الدخول بنجاح.', 'success');
+                    setTimeout(() => {
+                        loginForm.classList.add('hidden');
+                        adminDashboard.classList.remove('hidden');
+                        renderFeedback();
+                    }, 1000);
+                } else {
+                    // Debug info for troubleshooting
+                    console.log('Username entered:', username);
+                    console.log('Password entered:', password);
+                    console.log('Expected username:', ADMIN_USER);
+                    console.log('Expected password:', realPassword);
+                    showLoginMessage('اسم المستخدم أو كلمة المرور غير صحيحة.', 'error');
+                }
+            });
+
+            // Handle download button click
+            downloadBtn.addEventListener('click', () => {
+                const feedbackData = getFeedbackData();
+                const format = downloadFormat.value;
+                if (format === 'csv') {
+                    // Add BOM for UTF-8 to fix Arabic encoding in Excel
+                    const csvData = '\uFEFF' + convertToCSV(feedbackData);
+                    const blob = new Blob([csvData], { type: 'text/csv;charset=utf-8;' });
+                    const url = URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+                    link.setAttribute('href', url);
+                    link.setAttribute('download', 'student_feedback.csv');
+                    link.style.visibility = 'hidden';
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                } else if (format === 'xlsx') {
+                    // XLSX download using SheetJS
+                    if (typeof XLSX === 'undefined') {
+                        const script = document.createElement('script');
+                        script.src = 'https://cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js';
+                        script.onload = () => exportXLSX(feedbackData);
+                        document.body.appendChild(script);
+                    } else {
+                        exportXLSX(feedbackData);
+                    }
+                } else if (format === 'png') {
+                    // PNG download using html2canvas
+                    if (typeof html2canvas === 'undefined') {
+                        const script = document.createElement('script');
+                        script.src = 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js';
+                        script.onload = () => exportPNG();
+                        document.body.appendChild(script);
+                    } else {
+                        exportPNG();
+                    }
+                }
+            });
+
+            // Function to convert data to CSV format
+            function convertToCSV(data) {
+                const header = ['الشعبة', 'المواد', 'الدكاترة والمعيدين', 'تقييم الوضوح', 'تقييم الجودة', 'إيجابيات', 'سلبيات', 'اقتراحات'];
+                let csv = header.join(',') + '\n';
+                data.forEach(row => {
+                    const subjects = row.subjects.join('; ');
+                    const personnel = row.subjects.map(subject => {
+                        const doctor = row.doctorNames && row.doctorNames[subject] ? row.doctorNames[subject] : '';
+                        const ta = row.taNames && row.taNames[subject] ? row.taNames[subject] : '';
+                        return `${subject}: د. ${doctor}، م. ${ta}`;
+                    }).join('; ');
+                    const positiveComment = row.positiveComment ? `"${row.positiveComment.replace(/"/g, '""')}"` : '';
+                    const negativeComment = row.negativeComment ? `"${row.negativeComment.replace(/"/g, '""')}"` : '';
+                    const suggestions = row.suggestions ? `"${row.suggestions.replace(/"/g, '""')}"` : '';
+                    csv += `${row.major},${subjects},${personnel},${row.clarityRating},${row.qualityRating},${positiveComment},${negativeComment},${suggestions}\n`;
+                });
+                return csv;
+            }
+
+            // XLSX export function
+            function exportXLSX(data) {
+                const wsData = [
+                    ['الشعبة', 'المواد', 'الدكاترة والمعيدين', 'تقييم الوضوح', 'تقييم الجودة', 'إيجابيات', 'سلبيات', 'اقتراحات']
+                ];
+                data.forEach(row => {
+                    const subjects = row.subjects.join('; ');
+                    const personnel = row.subjects.map(subject => {
+                        const doctor = row.doctorNames && row.doctorNames[subject] ? row.doctorNames[subject] : '';
+                        const ta = row.taNames && row.taNames[subject] ? row.taNames[subject] : '';
+                        return `${subject}: د. ${doctor}، م. ${ta}`;
+                    }).join('; ');
+                    wsData.push([
+                        row.major,
+                        subjects,
+                        personnel,
+                        row.clarityRating,
+                        row.qualityRating,
+                        row.positiveComment || '',
+                        row.negativeComment || '',
+                        row.suggestions || ''
+                    ]);
+                });
+                const ws = XLSX.utils.aoa_to_sheet(wsData);
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, 'Feedback');
+                XLSX.writeFile(wb, 'student_feedback.xlsx');
+            }
+
+            // PNG export function
+            function exportPNG() {
+                const dashboard = document.getElementById('admin-dashboard');
+                html2canvas(dashboard).then(canvas => {
+                    const link = document.createElement('a');
+                    link.download = 'student_feedback.png';
+                    link.href = canvas.toDataURL();
+                    link.click();
+                });
+            }
+
+            // Add button to return to survey page
+            const backBtn = document.createElement('button');
+            backBtn.textContent = 'العودة للنموذج';
+            backBtn.className = 'py-2 px-4 bg-blue-500 text-white font-semibold rounded-lg shadow-md hover:bg-blue-700 transition-colors duration-200 mt-6';
+            backBtn.onclick = () => {
+                window.location.href = 'survey_form.html';
+            };
+            adminDashboard.appendChild(backBtn);
+        });
+    </script>
+</body>
+
+</html>
